@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ASP.NET Core Filters — Live Playground</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --panel-2: #1e2230;
+    --border: #2a2f3f;
+    --text: #e6e8ee;
+    --muted: #8b90a3;
+    --accent: #5b8cff;
+    --ok: #2fbf71;
+    --warn: #f0b429;
+    --err: #ff5d5d;
+
+    --c-authorization: #ff5d5d;
+    --c-resource: #f0b429;
+    --c-action: #5b8cff;
+    --c-exception: #b46bff;
+    --c-result: #2fbf71;
+    --c-endpoint: #34d1c9;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  header {
+    padding: 28px 32px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+  }
+
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+    padding: 24px 32px 40px;
+    max-width: 1200px;
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .panel h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+
+  label {
+    font-size: 12px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .group {
+    margin-bottom: 18px;
+  }
+
+  .group-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    margin-bottom: 6px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  button:hover {
+    border-color: var(--accent);
+    background: #232838;
+  }
+
+  button .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .response-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .status-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .status-2xx { background: rgba(47,191,113,0.15); color: var(--ok); }
+  .status-4xx { background: rgba(240,180,41,0.15); color: var(--warn); }
+  .status-5xx { background: rgba(255,93,93,0.15); color: var(--err); }
+  .status-pending { background: var(--panel-2); color: var(--muted); }
+
+  .empty-state {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 20px 0;
+  }
+
+  .trace-list {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+  }
+
+  .trace-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .trace-list li:last-child { border-bottom: none; }
+
+  .tag {
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: #0f1117;
+    min-width: 78px;
+    text-align: center;
+  }
+
+  pre {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 12.5px;
+    overflow-x: auto;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .section-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin: 18px 0 8px;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ASP.NET Core Filters — Live Playground</h1>
+  <p>
+    Click a scenario on the left. Every response shows the real, live order that filters ran in for that exact request —
+    read straight from the <code>X-Filter-Trace</code> response header. This page just calls the same API you can call yourself
+    with curl, Postman, or the included <code>.http</code> file.
+  </p>
+</header>
+
+<div class="layout">
+
+  <div class="panel">
+    <h2>Settings</h2>
+    <label for="apiKey">X-Api-Key header</label>
+    <input type="text" id="apiKey" value="demo-secret-key-123" />
+    <div class="hint" style="margin-top:-12px; margin-bottom:16px;">Change this to any wrong value to see the Authorization filter reject the request.</div>
+
+    <h2>Scenarios</h2>
+
+    <div class="group">
+      <div class="group-title">1 &middot; Authorization filter</div>
+      <button onclick="callApi('GET','/api/orders','auth-ok')"><span class="badge" style="background:var(--c-authorization);color:#0f1117;">AUTH</span>Get orders — with the API key</button>
+      <button onclick="callApi('GET','/api/orders','auth-fail')"><span class="badge" style="background:var(--c-authorization);color:#0f1117;">AUTH</span>Get orders — no API key (expect 401)</button>
+    </div>
+
+    <div class="group">
+      <div class="group-title">2 &middot; Resource filter (caching)</div>
+      <button onclick="callApi('GET','/api/orders','cache-1')"><span class="badge" style="background:var(--c-resource);color:#0f1117;">CACHE</span>Get orders — 1st call (cache miss)</button>
+      <button onclick="callApi('GET','/api/orders','cache-2')"><span class="badge" style="background:var(--c-resource);color:#0f1117;">CACHE</span>Get orders — 2nd call (cache hit)</button>
+    </div>
+
+    <div class="group">
+      <div class="group-title">3 &middot; Action filters</div>
+      <button onclick="callApi('GET','/api/orders/1')"><span class="badge" style="background:var(--c-action);color:#0f1117;">ACTION</span>Get order #1</button>
+      <button onclick="callApi('POST','/api/orders','valid-order')"><span class="badge" style="background:var(--c-action);color:#0f1117;">ACTION</span>Create order — valid data</button>
+      <button onclick="callApi('POST','/api/orders','invalid-order')"><span class="badge" style="background:var(--c-action);color:#0f1117;">ACTION</span>Create order — invalid (expect 400)</button>
+    </div>
+
+    <div class="group">
+      <div class="group-title">4 &middot; Exception filter</div>
+      <button onclick="callApi('GET','/api/orders/999')"><span class="badge" style="background:var(--c-exception);color:#0f1117;">EXC</span>Get order #999 (not found)</button>
+      <button onclick="callApi('GET','/api/orders/crash')"><span class="badge" style="background:var(--c-exception);color:#0f1117;">EXC</span>Get /orders/crash (always throws)</button>
+    </div>
+
+    <div class="group">
+      <div class="group-title">5 &middot; Endpoint filter (Minimal API)</div>
+      <button onclick="callApi('GET','/api/quick-lookup/1')"><span class="badge" style="background:var(--c-endpoint);color:#0f1117;">ENDPT</span>Quick lookup #1 (valid id)</button>
+      <button onclick="callApi('GET','/api/quick-lookup/-1')"><span class="badge" style="background:var(--c-endpoint);color:#0f1117;">ENDPT</span>Quick lookup #-1 (expect 400)</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel" style="margin-bottom:20px;">
+      <div class="response-header">
+        <h2 style="margin:0;">Response</h2>
+        <span id="statusPill" class="status-pill status-pending">No request yet</span>
+      </div>
+      <div id="responseBody">
+        <div class="empty-state">Click a scenario on the left to see a live response here.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Filter execution trace (from the X-Filter-Trace header)</h2>
+      <div id="traceContainer">
+        <div class="empty-state">Nothing yet. The trace shows every filter that touched this exact request, in order.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const tagColors = {
+    Authorization: 'var(--c-authorization)',
+    Resource: 'var(--c-resource)',
+    Action: 'var(--c-action)',
+    Exception: 'var(--c-exception)',
+    Result: 'var(--c-result)',
+    Endpoint: 'var(--c-endpoint)'
+  };
+
+  const bodies = {
+    'valid-order': {
+      customerName: 'Karthik',
+      productName: 'Wireless Mouse',
+      quantity: 2,
+      totalAmount: 45.0
+    },
+    'invalid-order': {
+      customerName: 'A',
+      productName: '',
+      quantity: 0,
+      totalAmount: -5
+    }
+  };
+
+  async function callApi(method, path, variant) {
+    const statusPill = document.getElementById('statusPill');
+    const responseBody = document.getElementById('responseBody');
+    const traceContainer = document.getElementById('traceContainer');
+
+    statusPill.textContent = 'Loading…';
+    statusPill.className = 'status-pill status-pending';
+    responseBody.innerHTML = '<div class="empty-state">Calling ' + method + ' ' + path + ' …</div>';
+    traceContainer.innerHTML = '';
+
+    const headers = {};
+    if (variant !== 'auth-fail') {
+      headers['X-Api-Key'] = document.getElementById('apiKey').value;
+    }
+
+    const init = { method, headers };
+    if (variant === 'valid-order' || variant === 'invalid-order') {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(bodies[variant]);
+    }
+
+    try {
+      const response = await fetch(path, init);
+      const text = await response.text();
+      let json;
+      try { json = JSON.parse(text); } catch { json = text; }
+
+      renderStatus(response.status);
+      responseBody.innerHTML = '<pre>' + escapeHtml(JSON.stringify(json, null, 2)) + '</pre>';
+
+      const traceHeader = response.headers.get('X-Filter-Trace') || '';
+      renderTrace(traceHeader);
+    } catch (err) {
+      statusPill.textContent = 'Network error';
+      statusPill.className = 'status-pill status-5xx';
+      responseBody.innerHTML = '<div class="empty-state">' + escapeHtml(err.message) +
+        '. Is the app running? Static files and the API are served from the same origin, so this page only works when opened from the running app (not by double-clicking the HTML file).</div>';
+    }
+  }
+
+  function renderStatus(status) {
+    const pill = document.getElementById('statusPill');
+    pill.textContent = status + ' ' + statusText(status);
+    if (status >= 200 && status < 300) pill.className = 'status-pill status-2xx';
+    else if (status >= 400 && status < 500) pill.className = 'status-pill status-4xx';
+    else pill.className = 'status-pill status-5xx';
+  }
+
+  function statusText(status) {
+    const map = { 200: 'OK', 201: 'Created', 400: 'Bad Request', 401: 'Unauthorized', 404: 'Not Found', 500: 'Server Error' };
+    return map[status] || '';
+  }
+
+  function renderTrace(traceHeader) {
+    const container = document.getElementById('traceContainer');
+    if (!traceHeader) {
+      container.innerHTML = '<div class="empty-state">No trace header on this response.</div>';
+      return;
+    }
+
+    const steps = traceHeader.split(' -> ');
+    const ul = document.createElement('ul');
+    ul.className = 'trace-list';
+
+    steps.forEach((step, i) => {
+      const filterType = step.split(' | ')[0].trim();
+      const color = tagColors[filterType] || 'var(--muted)';
+
+      const li = document.createElement('li');
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.style.background = color;
+      tag.textContent = filterType;
+
+      const text = document.createElement('span');
+      text.textContent = (i + 1) + '. ' + step.split(' | ')[1];
+
+      li.appendChild(tag);
+      li.appendChild(text);
+      ul.appendChild(li);
+    });
+
+    container.innerHTML = '';
+    container.appendChild(ul);
+
+    const note = document.createElement('div');
+    note.className = 'hint';
+    note.textContent = 'A couple of "after" steps run once the body has already been sent, so they never make it into this header — check the server console for the fully complete list.';
+    container.appendChild(note);
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+@baseUrl = http://localhost:5080
+@apiKey = demo-secret-key-123
+
+### 1. Authorization filter - WITH the correct key (expect 200)
+GET {{baseUrl}}/api/orders
+X-Api-Key: {{apiKey}}
+
+### 2. Authorization filter - WITHOUT a key (expect 401, short-circuits everything else)
+GET {{baseUrl}}/api/orders
+
+### 3. Resource filter - run this same request again within 20 seconds.
+###    Compare the trace with request #1: the 2nd call is a cache hit,
+###    so the Action filter and the controller method are both skipped.
+GET {{baseUrl}}/api/orders
+X-Api-Key: {{apiKey}}
+
+### 4. Get a single order that exists
+GET {{baseUrl}}/api/orders/1
+X-Api-Key: {{apiKey}}
+
+### 5. Exception filter - order that does not exist (expect 404)
+GET {{baseUrl}}/api/orders/999
+X-Api-Key: {{apiKey}}
+
+### 6. Exception filter - endpoint that always throws (expect 500)
+GET {{baseUrl}}/api/orders/crash
+X-Api-Key: {{apiKey}}
+
+### 7. Action filter - create a VALID order
+POST {{baseUrl}}/api/orders
+X-Api-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "customerName": "Karthik",
+  "productName": "Wireless Mouse",
+  "quantity": 2,
+  "totalAmount": 45.00
+}
+
+### 8. Action filter - create an INVALID order (expect 400, ValidateModel short-circuits)
+POST {{baseUrl}}/api/orders
+X-Api-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "customerName": "A",
+  "productName": "",
+  "quantity": 0,
+  "totalAmount": -5
+}
+
+### 9. Endpoint filter (Minimal API) - valid id, no API key needed (different pipeline)
+GET {{baseUrl}}/api/quick-lookup/1
+
+### 10. Endpoint filter (Minimal API) - invalid id (expect 400)
+GET {{baseUrl}}/api/quick-lookup/-1

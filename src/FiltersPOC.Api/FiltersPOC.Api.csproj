@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>FiltersPOC.Api</RootNamespace>
+    <UserSecretsId>filters-poc-secrets</UserSecretsId>
+  </PropertyGroup>
+
+  <!--
+    On purpose, this project has NO <PackageReference> at all.
+    Every filter type in this POC (Authorization, Resource, Action,
+    Exception, Result, Endpoint) is built entirely from the
+    Microsoft.AspNetCore.App shared framework that ships with the SDK.
+    That means `dotnet restore` needs nothing from the internet.
+  -->
+
+</Project>
